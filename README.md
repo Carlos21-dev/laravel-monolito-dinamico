@@ -1,4 +1,4 @@
-# Laravel Monolito
+# Laravel Monolito Dinâmico
 
 ## 1. Sobre o projeto
 
@@ -116,7 +116,7 @@ No terminal do Ubuntu, execute:
 mkdir -p ~/projetos
 cd ~/projetos
 git clone https://github.com/Carlos21-dev/laravel-monolito.git
-cd laravel-monolito
+cd laravel-monolito-dinamico
 code .
 ```
 
@@ -165,8 +165,8 @@ a senha original.
 Confira também:
 
 ```env
-APP_URL=http://localhost:8185
-APP_PORT=8185
+APP_URL=http://localhost:8186
+APP_PORT=8186
 LOCAL_UID=1000
 LOCAL_GID=1000
 ```
@@ -231,19 +231,49 @@ O PostgreSQL deverá apresentar o status healthy.
 
 ## 10. Configurando o banco de dados
 
+## 10. Configurando o banco de dados
+
 ```bash
 docker compose exec app php artisan migrate
 ```
 
-Executa as migrations pendentes e cria as tabelas necessárias.
+Executa as migrations e cria as tabelas necessárias.
 
-Para verificar:
+Para verificar as migrations:
 
 ```bash
 docker compose exec app php artisan migrate:status
 ```
 
-As migrations executadas deverão apresentar o status Ran.
+### Populando o banco de dados
+
+Acesse o PostgreSQL:
+
+```bash
+docker compose exec db psql -U laravel -d laravel_monolito
+```
+
+Insira a mensagem na tabela names, caso esteja vazia:
+
+```sql
+INSERT INTO names (name) VALUES ('Hello World!');
+```
+
+Confira o registro:
+
+```sql
+SELECT * FROM names;
+```
+
+Para sair do PostgreSQL:
+
+```sql
+\q
+```
+
+A página Hello World consome a informação diretamente
+do banco de dados. Ao alterar o registro no PostgreSQL
+e atualizar a página, a mensagem será atualizada.
 
 ## 11. Acessando a aplicação
 

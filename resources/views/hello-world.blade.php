@@ -5,6 +5,6 @@
     <title>Hello World</title>
 </head>
 <body>
-    <h1>{{ $mensagem }}</h1>
+    <h1>{{ $name }}</h1>
 </body>
 </html>

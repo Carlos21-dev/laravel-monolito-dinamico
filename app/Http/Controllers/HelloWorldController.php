@@ -2,14 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Facades\DB;
+
 class HelloWorldController extends Controller
 {
     public function index()
     {
-        $mensagem = "Hello World!";
+        $name = DB::table('names')
+            ->where('id', 1)
+            ->value('name');
 
-        return view('hello-world', [
-            'mensagem' => $mensagem
-        ]);
+        return view('hello-world', ['name' => $name]);
     }
 }
