@@ -1,0 +1,27 @@
+name: CI Laravel
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+      - 'ci/**'
+
+  pull_request:
+    branches:
+      - main
+      - develop
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Baixar o codigo
+        uses: actions/checkout@v6
+
+      - name: Verificar o ambiente
+        run: echo "Pipeline iniciado com sucesso!"
