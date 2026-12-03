@@ -25,3 +25,10 @@ jobs:
 
       - name: Verificar o ambiente
         run: echo "Pipeline iniciado com sucesso!"
+
+      - name: Construir imagem Docker
+        env:
+          DB_DATABASE: laravel_monolito
+          DB_USERNAME: laravel
+          DB_PASSWORD: ci-temporaria
+        run: docker compose build app
