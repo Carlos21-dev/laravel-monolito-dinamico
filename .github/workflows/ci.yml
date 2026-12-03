@@ -46,5 +46,5 @@ jobs:
       - name: Gerar chave da aplicacao
         run: docker compose run --rm --no-deps -T app php artisan key:generate
 
-              - name: Executar testes automatizados
+      - name: Executar testes automatizados
         run: docker compose run --rm --no-deps -T app php artisan test
