@@ -541,3 +541,40 @@ Consulte os logs do PostgreSQL:
 ```bash
 docker compose logs --tail=50 db
 ```
+
+## Integração Contínua (CI)
+
+O projeto utiliza GitHub Actions para automatizar
+a validação do código.
+
+O pipeline está configurado no arquivo:
+
+`.github/workflows/ci.yml`
+
+### Quando o pipeline é executado?
+
+- Push nas branches main, develop e ci/**.
+- Pull Requests direcionados à main ou develop.
+
+### Etapas do pipeline
+
+1. Baixar o código do repositório.
+2. Verificar o ambiente.
+3. Preparar o arquivo .env.
+4. Construir a imagem Docker.
+5. Instalar as dependências com Composer.
+6. Gerar a chave da aplicação.
+7. Executar os testes automatizados com Pest.
+
+Os testes utilizam SQLite em memória, sem depender
+do PostgreSQL local.
+
+### Acompanhamento
+
+Os resultados podem ser consultados na aba Actions
+do repositório no GitHub.
+
+Caso algum teste apresente erro, o pipeline falhará.
+
+O projeto utiliza somente CI, sem publicação
+automática em um servidor de produção (CD).
