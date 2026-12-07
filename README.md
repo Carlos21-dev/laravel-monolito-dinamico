@@ -2,89 +2,50 @@
 
 ## 1. Sobre o projeto
 
-Projeto de estudo de arquitetura monolítica utilizando
-Laravel, Docker e PostgreSQL.
+Projeto de estudo de arquitetura monolítica. A rota `/hello-world` exibe a mensagem do registro de ID 1 da tabela `names` no PostgreSQL. Alterar esse registro modifica o conteúdo exibido, sem alterar o código PHP.
 
-A aplicação exibe uma mensagem Hello World armazenada
-no banco de dados. Quando o registro é alterado no
-PostgreSQL, a página apresenta o novo conteúdo após
-ser atualizada.
+## 2. Tecnologias
 
-## 2. Tecnologias utilizadas
+- WSL2 (Ubuntu 24.04 LTS) e VS Code
+- Docker Desktop e Docker Compose
+- PHP 8.5, Laravel 13 e Composer
+- PostgreSQL 18 (aplicação) e SQLite em memória (testes)
+- Pest, Git, GitHub e GitHub Actions
 
-- WSL2 e Ubuntu
-- Visual Studio Code
-- Docker Desktop
-- Docker Compose
-- PHP 8.5
-- Laravel 13
-- PostgreSQL 18
-- Composer
-- Pest
-- SQLite (ambiente de testes)
-- Git e GitHub
+## 3. Preparação do ambiente
 
-## 3. Preparando o ambiente
-
-### WSL e Ubuntu
-
-O WSL permite executar um ambiente Linux dentro do Windows.
-
-Caso ainda não esteja instalado, abra o PowerShell como
-administrador e execute:
+No Windows, instale o WSL pelo PowerShell como administrador, caso ainda não esteja instalado:
 
 ```powershell
 wsl --install -d Ubuntu-24.04
 ```
 
-Reinicie o computador, caso seja solicitado.
-
-Abra o Ubuntu e configure seu usuário e senha.
-
-Verifique a instalação pelo PowerShell:
+Reinicie se solicitado, abra o Ubuntu e configure o usuário. Confira a versão do WSL:
 
 ```powershell
 wsl -l -v
 ```
 
-A distribuição deverá utilizar o WSL2.
+A distribuição deve utilizar WSL2.
 
-Caso já possua um Ubuntu compatível configurado,
-não é necessário instalar outra distribuição.
-
-### Git
-
-No terminal do Ubuntu, execute:
+No Ubuntu, instale o Git, caso necessário:
 
 ```bash
 sudo apt update
 sudo apt install -y git
-```
-
-Verifique a instalação:
-
-```bash
 git --version
 ```
 
-### Docker Desktop
+Configure sua identidade para os commits, substituindo os exemplos pelos seus dados:
 
-Download:
-https://www.docker.com/products/docker-desktop/
+```bash
+git config --global user.name "Seu Nome"
+git config --global user.email "seu-email@example.com"
+```
 
-Após instalar, abra o Docker Desktop e acesse:
+Instale o [Docker Desktop](https://www.docker.com/products/docker-desktop/) no Windows. Em Settings > General, habilite o mecanismo WSL2; em Settings > Resources > WSL Integration, habilite a distribuição Ubuntu. Mantenha o Docker Desktop aberto.
 
-Settings > General
-
-Habilite a utilização do WSL2.
-
-Depois, acesse:
-
-Settings > Resources > WSL Integration
-
-Habilite a integração com a distribuição Ubuntu utilizada.
-
-No terminal do Ubuntu, execute:
+No Ubuntu, confira:
 
 ```bash
 docker --version
@@ -92,23 +53,11 @@ docker compose version
 docker info
 ```
 
-Mantenha o Docker Desktop em execução.
+Instale o [VS Code](https://code.visualstudio.com/download) e a extensão WSL da Microsoft. Não é necessário instalar PHP, Composer, Node.js ou PostgreSQL diretamente no computador para executar o Hello World.
 
-### Visual Studio Code
+## 4. Clonar o repositório
 
-Download:
-https://code.visualstudio.com/download
-
-Após instalar, pressione Ctrl + Shift + X e instale
-a extensão WSL, desenvolvida pela Microsoft.
-
-Não é necessário instalar PHP, Composer, Laravel,
-Node.js ou PostgreSQL diretamente no computador para
-executar a funcionalidade Hello World.
-
-## 4. Clonando o projeto
-
-No terminal do Ubuntu, execute:
+No terminal do Ubuntu:
 
 ```bash
 mkdir -p ~/projetos
@@ -118,264 +67,129 @@ cd laravel-monolito-dinamico
 code .
 ```
 
-- mkdir: cria um diretório.
-- cd: acessa um diretório.
-- git clone: baixa o projeto do GitHub.
-- code .: abre o projeto no VS Code.
+Se o projeto já estiver clonado, não clone novamente. Entre na pasta existente e confira `git remote -v` e `git status`. Se estiver na branch desejada, sem alterações pendentes e com remoto configurado, use `git pull --ff-only` para atualizar.
 
-Todos os próximos comandos devem ser executados no
-terminal do Ubuntu, dentro da pasta do projeto.
+Todos os comandos seguintes devem ser executados no Ubuntu, dentro da pasta do projeto. Use `pwd` para conferir o diretório atual.
 
-## 5. Configurando o ambiente (.env)
+## 5. Configurar o .env
 
-Crie o arquivo de configuração local:
+Crie o arquivo somente se ainda não existir:
 
 ```bash
-cp -n .env.example .env
-```
-
-Esse comando copia todas as configurações do modelo
-.env.example sem sobrescrever um arquivo .env existente.
-
-Abra o arquivo:
-
-```bash
+if [ ! -f .env ]; then cp .env.example .env; fi
 code .env
 ```
 
-IMPORTANTE: não apague o conteúdo completo do arquivo.
-Altere somente as variáveis indicadas abaixo, preservando
-as demais configurações originais.
-
-### Configurações da aplicação
+Preserve as demais configurações do arquivo. Ajuste as variáveis existentes, sem duplicá-las:
 
 ```env
 APP_NAME="Laravel Monolito Dinamico"
 APP_ENV=local
-APP_KEY=
 APP_DEBUG=true
 APP_URL=http://localhost:8186
-```
 
-- APP_NAME: nome da aplicação.
-- APP_ENV: ambiente de desenvolvimento.
-- APP_KEY: chave de segurança do Laravel.
-- APP_DEBUG: exibição de erros durante o desenvolvimento.
-- APP_URL: endereço da aplicação.
-
-Na primeira instalação, mantenha APP_KEY vazia.
-Ela será preenchida posteriormente pelo Laravel.
-
-Caso já exista uma chave válida, preserve seu valor.
-
-### Configurações do PostgreSQL
-
-Localize as variáveis DB_ e configure:
-
-```env
 DB_CONNECTION=pgsql
 DB_HOST=db
 DB_PORT=5432
-DB_DATABASE=laravel_monolito
-DB_USERNAME=laravel
+DB_DATABASE=laravel
+DB_USERNAME=root
 DB_PASSWORD=
-```
 
-Preencha DB_PASSWORD com uma senha de sua escolha.
-
-Em um banco de dados existente, utilize a senha
-configurada originalmente.
-
-O DB_HOST utiliza o nome do serviço PostgreSQL
-definido no Docker Compose.
-
-### Configurações do Docker
-
-Confira as seguintes variáveis:
-
-```env
 APP_PORT=8186
 LOCAL_UID=1000
 LOCAL_GID=1000
 ```
 
-Verifique os identificadores do usuário Linux:
+**Importante:**
 
-```bash
-id -u
-id -g
-```
+- Preencha `DB_PASSWORD` antes de iniciar o Docker. Em um volume existente, mantenha as credenciais originais. Os valores `laravel` e `root` acima correspondem ao ambiente local validado; se o banco existente utilizar outros nomes, preserve-os.
+- O `.env.example` utiliza SQLite como conexão inicial. Altere para `pgsql` antes das migrations. O host deve ser `db`, nome do serviço Docker, e não `localhost`.
+- Preserve a variável `APP_KEY`. Se estiver vazia na primeira instalação, ela será gerada mais adiante. Não substitua uma chave válida.
+- A porta externa é 8186; a interna da aplicação é 8000.
+- Nunca envie `.env`, senhas ou chaves para o GitHub.
 
-Caso os valores sejam diferentes de 1000, ajuste
-LOCAL_UID e LOCAL_GID conforme os resultados.
+Confira os identificadores Linux com `id -u` e `id -g` e ajuste `LOCAL_UID` e `LOCAL_GID` se necessário. Salve o arquivo.
 
-Salve o arquivo com Ctrl + S.
-
-Nunca envie o arquivo .env, senhas ou chaves de
-segurança ao GitHub.
-
-## 6. Construindo a imagem Docker
-
-Primeiro, valide as configurações:
+## 6. Construir a imagem e instalar as dependências
 
 ```bash
 docker compose config --quiet
-```
-
-Se não apresentar erros, prossiga:
-
-```bash
 docker compose build app
-```
-
-Esse comando constrói a imagem PHP utilizando
-as instruções do Dockerfile.
-
-## 7. Instalando as dependências
-
-```bash
 docker compose run --rm --no-deps app composer install
 ```
 
-O Composer instala as bibliotecas necessárias para
-o funcionamento do Laravel.
+- `config --quiet`: valida a configuração; sem saída indica sucesso.
+- `build app`: constrói a imagem PHP.
+- `run --rm --no-deps`: cria um container temporário, remove-o após o comando e não inicia os serviços dependentes.
+- `composer install`: instala as versões registradas no `composer.lock` e cria a pasta `vendor`.
 
-A pasta vendor será criada automaticamente.
+Execute um comando por vez. Se houver erro, corrija antes de avançar. Instale as dependências antes de iniciar a aplicação.
 
-## 8. Gerando a chave da aplicação
+## 7. Gerar a chave do Laravel
 
-Confirme que existe a variável APP_KEY no arquivo .env.
-
-Na primeira instalação, caso esteja vazia, execute:
+Somente se `APP_KEY` estiver vazia:
 
 ```bash
 docker compose run --rm --no-deps app php artisan key:generate
 ```
 
-Esse comando gera a chave de segurança do Laravel.
+Gera a chave de criptografia da aplicação. Não é necessário repetir em instalações já configuradas.
 
-Resultado esperado:
-
-Application key set successfully.
-
-Não é necessário gerar uma nova chave sempre que
-iniciar o projeto.
-
-## 9. Inicializando os contêineres
+## 8. Iniciar os containers
 
 ```bash
 docker compose up -d
-```
-
-Inicializa os serviços da aplicação e do PostgreSQL.
-
-Verifique o funcionamento:
-
-```bash
 docker compose ps
 ```
 
-Resultado esperado:
+O serviço `app` deve estar em execução com a porta `127.0.0.1:8186->8000/tcp`, e `db` deve estar em execução com status `healthy`.
 
-- app: em execução na porta 8186.
-- db: em execução com status healthy.
+Confirme a conexão selecionada pelo Laravel:
 
-## 10. Configurando o banco de dados
+```bash
+docker compose exec app php artisan config:clear
+docker compose exec app php artisan config:show database.default
+```
 
-Execute as migrations:
+O resultado de `database.default` deve ser `pgsql` antes de prosseguir.
+
+## 9. Criar as tabelas
 
 ```bash
 docker compose exec app php artisan migrate
-```
-
-Esse comando cria as tabelas necessárias no PostgreSQL,
-incluindo a tabela names.
-
-Verifique as migrations:
-
-```bash
 docker compose exec app php artisan migrate:status
 ```
 
-As migrations executadas deverão apresentar o status Ran.
+As migrations criam as tabelas pendentes, incluindo `names`. O status esperado é `Ran`. Se houver erro de conexão, não prossiga até corrigi-lo.
 
-### Populando o banco de dados
+## 10. Inserir o Hello World no PostgreSQL
 
-Acesse o PostgreSQL:
+Acesse o banco utilizando as credenciais configuradas no container, sem precisar informar nomes fixos:
 
 ```bash
-docker compose exec db psql -U laravel -d laravel_monolito
+docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
 ```
 
-Confira os registros existentes:
+No terminal do PostgreSQL, consulte:
 
 ```sql
 SELECT * FROM names;
 ```
 
-Em uma instalação nova, com a tabela vazia, insira
-a mensagem:
+Em uma instalação nova, com a tabela vazia, insira a mensagem:
 
 ```sql
 INSERT INTO names (name) VALUES ('Hello World!');
-```
-
-Consulte novamente:
-
-```sql
 SELECT * FROM names;
 ```
 
 Resultado esperado:
 
-| id | name         |
-|----|--------------|
-| 1  | Hello World! |
+| id | name |
+| --- | --- |
+| 1 | Hello World! |
 
-A aplicação consulta especificamente o registro de ID 1.
-
-Não insira a mensagem novamente se o registro já existir.
-
-Para sair do PostgreSQL:
-
-```sql
-\q
-```
-
-## 11. Acessando a aplicação
-
-Abra o navegador e acesse:
-
-http://localhost:8186/hello-world
-
-Resultado esperado:
-
-Hello World!
-
-### Verificando o dinamismo
-
-Acesse novamente o PostgreSQL:
-
-```bash
-docker compose exec db psql -U laravel -d laravel_monolito
-```
-
-Altere temporariamente a mensagem:
-
-```sql
-UPDATE names SET name = 'Hello Laravel!' WHERE id = 1;
-```
-
-Atualize a página no navegador.
-
-O novo conteúdo deverá ser exibido sem modificar
-o código PHP.
-
-Restaure a mensagem original:
-
-```sql
-UPDATE names SET name = 'Hello World!' WHERE id = 1;
-```
+A aplicação consulta o ID 1. Se a tabela já tiver dados, não repita a inserção indiscriminadamente. Se o ID 1 estiver ausente, verifique os registros antes de restaurá-lo. Não é utilizado Seeder.
 
 Saia do PostgreSQL:
 
@@ -383,57 +197,46 @@ Saia do PostgreSQL:
 \q
 ```
 
+## 11. Acessar e validar a aplicação
+
+Abra [http://localhost:8186/hello-world](http://localhost:8186/hello-world).
+
+A página deve exibir `Hello World!`. A rota `/` exibe a página inicial do Laravel.
+
+Para verificar o funcionamento dinâmico, entre novamente no PostgreSQL e, no banco local de estudo, execute:
+
+```sql
+UPDATE names SET name = 'Hello Laravel!' WHERE id = 1;
+```
+
+Atualize a página. Depois restaure a mensagem:
+
+```sql
+UPDATE names SET name = 'Hello World!' WHERE id = 1;
+\q
+```
+
 ## 12. Estrutura do projeto
 
 ```text
-laravel-monolito-dinamico/
-├── app/                # Código-fonte PHP
-├── bootstrap/          # Inicialização do Laravel
-├── config/             # Configurações
-├── database/           # Migrations
-├── public/             # Entrada da aplicação
-├── resources/          # Views e recursos visuais
-├── routes/             # Rotas
-├── storage/            # Logs e arquivos internos
-├── tests/              # Testes automatizados
-├── vendor/             # Dependências PHP
-├── .env                # Configurações locais
-├── .env.example        # Modelo de configuração
-├── .gitignore          # Arquivos ignorados pelo Git
-├── .dockerignore       # Arquivos ignorados no build
-├── artisan             # Comandos do Laravel
-├── composer.json       # Dependências PHP
-├── composer.lock       # Versões das dependências
-├── Dockerfile          # Construção da imagem PHP
-├── docker-compose.yml  # Gerenciamento dos serviços
-├── phpunit.xml         # Configuração dos testes
-└── README.md           # Documentação
+app/                    Código PHP e controllers
+config/                 Configurações do Laravel
+database/               Migrations
+resources/              Views Blade e recursos
+routes/                 Rotas
+tests/                  Testes automatizados
+vendor/                 Dependências geradas pelo Composer
+.env                    Configuração local (não versionada)
+.env.example            Modelo de configuração
+Dockerfile              Construção da imagem PHP
+docker-compose.yml      Serviços, rede e volume
+composer.json           Dependências PHP
+composer.lock           Versões das dependências
+phpunit.xml             Configuração dos testes
+.github/workflows/ci.yml Pipeline de CI
 ```
 
-Estrutura resumida dos principais arquivos e diretórios.
-
-O projeto utiliza arquitetura monolítica.
-
-A funcionalidade Hello World utiliza Route, Controller,
-Query Builder e View.
-
-Fluxo da aplicação:
-
-```text
-Navegador
-    |
-    v
-Route
-    |
-    v
-Controller <--> PostgreSQL
-    |
-    v
-View (Blade)
-    |
-    v
-Resposta HTML
-```
+Fluxo: navegador → rota → controller → consulta PostgreSQL → view Blade → resposta HTML.
 
 ## 13. Testes automatizados
 
@@ -441,29 +244,22 @@ Resposta HTML
 docker compose exec app php artisan test
 ```
 
-Executa os testes automatizados utilizando o Pest.
+Os testes utilizam Pest e SQLite em memória, separados do PostgreSQL da aplicação. O resultado observado no projeto foi `3 passed (4 assertions)`. A aprovação dos testes não substitui a validação da página com dados no PostgreSQL.
 
-O ambiente de testes utiliza SQLite em memória,
-separado do PostgreSQL da aplicação.
+## 14. Versionamento e integração contínua (CI)
 
-Resultado esperado:
+- `main`: branch principal.
+- `develop`: integração das alterações de desenvolvimento.
 
-3 passed (4 assertions)
+Use `git status` para verificar alterações e `git branch -a` para listar branches locais e remotas.
 
-## 14. Versionamento
+O GitHub Actions utiliza `.github/workflows/ci.yml` para validar o projeto em pushes para `main`, `develop` e `ci/**`, e em pull requests destinados a `main` ou `develop`.
 
-- main: versão principal do projeto.
-- develop: integração do desenvolvimento.
+O fluxo prepara o ambiente, configura o `.env`, constrói a imagem Docker, instala dependências, gera a chave e executa os testes. Os resultados ficam na aba **Actions** do GitHub. O projeto possui CI, sem deploy automático (CD).
 
-O Git é utilizado para controle de versão e o GitHub
-para armazenamento do repositório.
+## 15. Executar novamente o projeto
 
-## 15. Executando novamente o projeto
-
-Após realizar a configuração inicial, abra o
-Docker Desktop e acesse o Ubuntu.
-
-Execute:
+Abra o Docker Desktop e o Ubuntu:
 
 ```bash
 cd ~/projetos/laravel-monolito-dinamico
@@ -471,110 +267,38 @@ docker compose up -d
 code .
 ```
 
-Acesse:
+Acesse http://localhost:8186/hello-world. Não é necessário gerar outra chave ou cadastrar a mensagem novamente se o ambiente e os dados foram preservados.
 
-http://localhost:8186/hello-world
-
-Não é necessário repetir a instalação das dependências,
-gerar outra APP_KEY ou popular novamente o banco.
-
-## 16. Desligando o projeto
+## 16. Parar o projeto
 
 ```bash
 docker compose stop
 ```
 
-Interrompe os contêineres preservando os dados.
-
-Não utilize docker compose down -v para desligar
-o projeto, pois essa opção pode excluir o banco.
+Para os containers sem remover os dados. Não utilize `docker compose down -v` para encerrar o ambiente, pois a opção `-v` remove volumes e pode apagar os dados do PostgreSQL.
 
 ## 17. Solução de problemas
 
-### No APP_KEY variable was found
+| Erro | Causa provável e solução |
+| --- | --- |
+| `no configuration file provided` | Entre na pasta do projeto com `cd ~/projetos/laravel-monolito-dinamico`. |
+| `DB_PASSWORD is missing a value` | Preencha a senha no `.env` e valide com `docker compose config --quiet`. |
+| `vendor/autoload.php` ausente | Execute `docker compose run --rm --no-deps app composer install` e depois `docker compose up -d`. |
+| `No APP_KEY variable was found` | Confira a variável no `.env` e gere a chave se estiver vazia. |
+| `Database connection [...] not configured` | Confira a grafia `DB_CONNECTION=pgsql` e limpe o cache de configuração. |
+| `role ... does not exist` | Utilize o comando de acesso ao PostgreSQL da seção 10. Em volumes existentes, confira as credenciais originais. |
+| `relation "names" does not exist` | Confira se a conexão é `pgsql` e execute as migrations nesse banco. |
+| `404 Not Found` | Acesse `/hello-world`, não `/hello`. |
+| Página em branco | Confira se o registro de ID 1 existe na tabela `names`. |
 
-Verifique se existe a variável APP_KEY no arquivo .env.
-
-Caso o arquivo esteja incompleto, preserve uma cópia
-local segura e utilize o .env.example como base.
-
-Configure novamente as variáveis da seção 5.
-
-Se ainda não existir uma chave válida, execute:
-
-```bash
-docker compose run --rm --no-deps app php artisan key:generate
-```
-
-### Erro de conexão com o banco
-
-Confira DB_CONNECTION, DB_HOST, DB_DATABASE,
-DB_USERNAME e DB_PASSWORD no arquivo .env.
-
-Verifique os serviços:
+Para investigar containers e erros:
 
 ```bash
-docker compose ps
-```
-
-Limpe o cache das configurações:
-
-```bash
-docker compose exec app php artisan config:clear
-```
-
-### Página sem a mensagem Hello World
-
-Verifique se as migrations foram executadas e se
-existe o registro de ID 1 na tabela names.
-
-### Contêiner apresentando erro
-
-Consulte os logs da aplicação:
-
-```bash
+docker compose ps -a
 docker compose logs --tail=50 app
-```
-
-Consulte os logs do PostgreSQL:
-
-```bash
 docker compose logs --tail=50 db
 ```
 
-## Integração Contínua (CI)
+Se alterar o `.env`, limpe o cache do Laravel e confira a conexão novamente. Se necessário, use `docker compose up -d` para aplicar mudanças na configuração dos serviços. Alterar credenciais no `.env` não modifica automaticamente usuários ou senhas de um PostgreSQL já inicializado.
 
-O projeto utiliza GitHub Actions para automatizar
-a validação do código.
-
-O pipeline está configurado no arquivo:
-
-`.github/workflows/ci.yml`
-
-### Quando o pipeline é executado?
-
-- Push nas branches main, develop e ci/**.
-- Pull Requests direcionados à main ou develop.
-
-### Etapas do pipeline
-
-1. Baixar o código do repositório.
-2. Verificar o ambiente.
-3. Preparar o arquivo .env.
-4. Construir a imagem Docker.
-5. Instalar as dependências com Composer.
-6. Gerar a chave da aplicação.
-7. Executar os testes automatizados com Pest.
-
-Os testes utilizam SQLite em memória, sem depender
-do PostgreSQL local.
-
-### Acompanhamento
-
-Os resultados podem ser consultados na aba Actions
-do repositório no GitHub.
-
-Caso algum teste apresente erro, o pipeline falhará.
-
-O projeto utiliza somente CI, sem publicação
-automática em um servidor de produção (CD).
+Evite excluir imagens, containers ou volumes de outros projetos para resolver problemas de configuração.
